@@ -16,6 +16,7 @@
   <Folder Name="/tests/">
     <Project Path="tests/Rasch.ArchitectureTests/Rasch.ArchitectureTests.csproj" />
     <Project Path="tests/Rasch.IntegrationTests/Rasch.IntegrationTests.csproj" />
+    <Project Path="tests/Rasch.Ledger.Tests/Rasch.Ledger.Tests.csproj" />
     <Project Path="tests/Rasch.UnitTests/Rasch.UnitTests.csproj" />
   </Folder>
 </Solution>

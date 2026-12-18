@@ -24,4 +24,23 @@ Status: **Implemented — awaiting acceptance**
 | CI pipeline defined | `.github/workflows/ci.yml` | Defined — first run pending on GitHub |
 
 ## Phase 2 — Core Financial Ledger
-Status: Not started. Entry criteria: Phase 1 accepted.
+Status: **Implemented — awaiting acceptance**
+
+All evidence is in `tests/Rasch.IntegrationTests/Ledger` (real PostgreSQL 17) unless noted.
+
+| Acceptance criterion | Evidence | Result |
+|---|---|---|
+| Every posted journal balances | `PostTransfer_RecordsBalancedEntriesAndUpdatesBalances`, `RandomizedTransfers_KeepTrialBalanceAndJournalInAgreement` (150 random transfers, trial balance and integrity check), `TransferRulesTests` | Pass |
+| …even when application code is bypassed | `Database_RejectsUnbalancedJournalEvenWhenApplicationCodeIsBypassed`, `Database_RejectsJournalWithASingleEntry` | Pass |
+| Duplicate requests do not duplicate financial effects | `SameIdempotencyKey_ReplaysOriginalResultWithoutSecondEffect`, `ConcurrentDuplicates_ProduceExactlyOneFinancialEffect` (20 parallel), `SameIdempotencyKeyWithDifferentPayload_IsRejected`, `DuplicateReferenceWithDifferentKey_IsRejected` | Pass |
+| Concurrent transactions cannot create incorrect balances | `ConcurrentDebits_NeverOverdrawTheAccount` (50 debits vs funds for 20), `ConcurrentOppositeDirectionTransfers_CompleteWithoutDeadlockAndConserveMoney`, `ConcurrentHoldsAndDebits_NeverExceedAvailableFunds`, `ConcurrentPostAndVoid_ExactlyOneWins`, `ConcurrentReversals_OnlyOneSucceeds` | Pass |
+| Failed transactions leave no partial entries | `FailedTransfer_LeavesNoEntriesAndNoBalanceChange`, `TransferToMissingAccount_IsRejectedWithoutEffect`, `FailedTransfer_CanBeRetriedWithTheSameKeyOnceFixed` | Pass |
+| Posted entries cannot be silently modified | `Database_RejectsModificationOfPostedJournal` (UPDATE/DELETE × 2 tables), `Database_RejectsTruncationOfJournal`, `Database_RejectsAppendingEntriesToCommittedTransaction`, `Reversal_RestoresBalancesAndCanOnlyHappenOnce` | Pass |
+| Currency mismatches are rejected | `Transfer_InWrongCurrencyForAccount_IsRejected`, `Database_RejectsEntryWhoseCurrencyDiffersFromAccount`, `MultiCurrencyTransfer_BalancesPerCurrency`, `TransferRulesTests.ValidateEntries_BalancesEachCurrencySeparately` | Pass |
+| Holds: reserve, partial post, void, expiry | `Hold_*`, `PostPending_*`, `Void_*`, `ExpiredHold_*`, `PostingAfterExpiry_*` | Pass |
+| Integrity drift is detected | `IntegrityCheck_DetectsBalanceThatDriftedFromJournal` | Pass |
+| Model and migrations in sync | `dotnet ef migrations has-pending-model-changes` | Pass |
+| Worker jobs start and run against the Docker stack | Worker log `Ledger integrity check passed` (2026-12-18) | Pass |
+
+Not in scope for Phase 2 (tracked): HTTP endpoints for the ledger (internal module API only; exposed through
+payment flows in later phases), hot-account sharding, maker-checker adjustments.

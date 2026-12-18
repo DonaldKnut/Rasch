@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 using Rasch.Infrastructure.Persistence;
+using Rasch.Ledger.Domain;
 
 namespace Rasch.Ledger.Persistence;
 
@@ -12,6 +13,16 @@ public sealed class LedgerDbContext : ModuleDbContext
         : base(options)
     {
     }
+
+    internal DbSet<LedgerAccount> Accounts => Set<LedgerAccount>();
+
+    internal DbSet<AccountBalance> AccountBalances => Set<AccountBalance>();
+
+    internal DbSet<JournalTransaction> JournalTransactions => Set<JournalTransaction>();
+
+    internal DbSet<JournalEntry> JournalEntries => Set<JournalEntry>();
+
+    internal DbSet<PendingTransfer> PendingTransfers => Set<PendingTransfer>();
 
     protected override string Schema => SchemaName;
 }

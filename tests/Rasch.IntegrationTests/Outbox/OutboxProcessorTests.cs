@@ -34,8 +34,12 @@ public sealed class OutboxProcessorTests
             context.OutboxMessages.Add(OutboxMessage.Create(messageId, "Rasch.Tests.SomethingHappened", """{"value":42}""", DateTimeOffset.UtcNow));
             await context.SaveChangesAsync(cancellationToken);
 
+            // Other tests leave ledger events in the same outbox, so keep draining until this message is handled.
             OutboxProcessor<LedgerDbContext> processor = scope.ServiceProvider.GetRequiredService<OutboxProcessor<LedgerDbContext>>();
-            await processor.ProcessBatchAsync(cancellationToken);
+            for (int batch = 0; batch < 100 && (await LoadAsync(messageId, cancellationToken)).ProcessedAt is null; batch++)
+            {
+                await processor.ProcessBatchAsync(cancellationToken);
+            }
         }
 
         OutboxMessage stored = await LoadAsync(messageId, cancellationToken);

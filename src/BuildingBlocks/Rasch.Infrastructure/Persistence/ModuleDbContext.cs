@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Rasch.Infrastructure.Outbox;
+using Rasch.SharedKernel.Domain;
 
 namespace Rasch.Infrastructure.Persistence;
 
@@ -25,5 +26,13 @@ public abstract class ModuleDbContext : DbContext
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
         modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);
+
+        foreach (Type clrType in modelBuilder.Model.GetEntityTypes()
+            .Select(entityType => entityType.ClrType)
+            .Where(type => typeof(IHasDomainEvents).IsAssignableFrom(type))
+            .ToList())
+        {
+            modelBuilder.Entity(clrType).Ignore(nameof(IHasDomainEvents.DomainEvents));
+        }
     }
 }

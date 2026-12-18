@@ -27,7 +27,7 @@ public abstract class Entity<TId>
         Id = id;
     }
 
-    public TId Id { get; private init; }
+    public TId Id { get; protected init; }
 }
 
 public abstract class AggregateRoot<TId> : Entity<TId>, IHasDomainEvents

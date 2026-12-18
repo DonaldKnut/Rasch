@@ -78,6 +78,75 @@ public sealed record Money : IComparable<Money>
 
     public Money Negate() => new(checked(-MinorUnits), Currency);
 
+    /// <summary>
+    /// Multiplies by a rate (e.g. a 1.5% fee is 0.015m) and rounds to whole minor units with an explicit rounding mode.
+    /// </summary>
+    public Money MultiplyByRate(decimal rate, MidpointRounding rounding)
+    {
+        try
+        {
+            decimal scaled = decimal.Round(MinorUnits * rate, 0, rounding);
+            return new Money(decimal.ToInt64(scaled), Currency);
+        }
+        catch (OverflowException ex)
+        {
+            throw new ArgumentOutOfRangeException(nameof(rate), rate, $"Result exceeds the representable range: {ex.Message}");
+        }
+    }
+
+    /// <summary>
+    /// Splits this amount in proportion to <paramref name="ratios"/> without losing or creating a single minor unit.
+    /// Uses the largest-remainder method; ties go to the earlier share.
+    /// </summary>
+    public IReadOnlyList<Money> Allocate(IReadOnlyList<long> ratios)
+    {
+        ArgumentNullException.ThrowIfNull(ratios);
+        if (ratios.Count == 0)
+        {
+            throw new ArgumentException("At least one ratio is required.", nameof(ratios));
+        }
+
+        if (ratios.Any(r => r < 0))
+        {
+            throw new ArgumentException("Ratios cannot be negative.", nameof(ratios));
+        }
+
+        Int128 total = 0;
+        foreach (long ratio in ratios)
+        {
+            total += ratio;
+        }
+
+        if (total == 0)
+        {
+            throw new ArgumentException("At least one ratio must be positive.", nameof(ratios));
+        }
+
+        long[] shares = new long[ratios.Count];
+        Int128[] remainders = new Int128[ratios.Count];
+        long allocated = 0;
+        for (int i = 0; i < ratios.Count; i++)
+        {
+            Int128 product = (Int128)MinorUnits * ratios[i];
+            shares[i] = (long)(product / total);
+            remainders[i] = Int128.Abs(product % total);
+            allocated = checked(allocated + shares[i]);
+        }
+
+        long leftover = checked(MinorUnits - allocated);
+        int step = Math.Sign(leftover);
+        foreach (int index in Enumerable.Range(0, ratios.Count)
+            .Where(i => ratios[i] > 0)
+            .OrderByDescending(i => remainders[i])
+            .ThenBy(i => i)
+            .Take((int)Math.Abs(leftover)))
+        {
+            shares[index] += step;
+        }
+
+        return shares.Select(share => new Money(share, Currency)).ToList();
+    }
+
     public int CompareTo(Money? other)
     {
         ArgumentNullException.ThrowIfNull(other);
