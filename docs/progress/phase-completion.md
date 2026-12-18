@@ -44,3 +44,33 @@ All evidence is in `tests/Rasch.IntegrationTests/Ledger` (real PostgreSQL 17) un
 
 Not in scope for Phase 2 (tracked): HTTP endpoints for the ledger (internal module API only; exposed through
 payment flows in later phases), hot-account sharding, maker-checker adjustments.
+
+## Phase 3 — Identity & Merchants
+Status: **Implemented — awaiting acceptance**
+
+Evidence is in `tests/Rasch.IntegrationTests/{Identity,Merchants,Persistence}` (full HTTP pipeline against real
+PostgreSQL 17) and `tests/Rasch.UnitTests/{Identity,Merchants}`.
+
+| Acceptance criterion | Evidence | Result |
+|---|---|---|
+| Users register, verify email and must enrol MFA before any protected action | `NewUser_CompletesRegistrationVerificationAndMfa`, `Login_RequiresAVerifiedEmail`, `PendingMfaSession_CannotReachProtectedEndpoints` | Pass |
+| Responses never reveal whether an email is registered | `Register_DoesNotRevealWhetherAnEmailIsTaken`, `Login_UnknownEmailAndWrongPassword_AreIndistinguishable`, `PasswordReset_IsEnumerationSafeAndRevokesAllSessions` | Pass |
+| TOTP is standards-compliant and codes cannot be replayed | `TotpTests` (RFC 6238 vectors, window, replay), `TotpCode_CannotBeReplayed` | Pass |
+| Brute force is contained | `RepeatedWrongPasswords_LockTheAccount`, `RepeatedWrongMfaCodes_LockTheAccountAndRevokeThePendingSession` | Pass |
+| A pre-MFA token never becomes a full session | `MfaChallenge_IssuesANewTokenAndRetiresThePendingOne` | Pass |
+| Recovery codes are single-use | `RecoveryCode_WorksExactlyOnce` | Pass |
+| Sessions can be revoked | `Logout_RevokesTheSession`, `PasswordChange_KeepsCurrentSessionAndRevokesOthers` | Pass |
+| Authorisation is permission-based and least-privilege | `PermissionCatalogTests`, `Viewers_CannotManageKeys`, `NonMembers_CannotSeeABusiness`, `ReviewQueue_IsStaffOnly`, `PlatformRoleChanges_RequirePlatformPermission` | Pass |
+| API keys: hashed, shown once, scoped, business-bound, revocable, capped | `SandboxKey_AuthenticatesAsTheBusinessUntilRevoked`, `Keys_CannotCarryInteractiveOnlyScopes`, `Keys_CannotExceedTheCreatorsOwnPermissions`, `Keys_CannotActOnOtherBusinessesOrManageCredentials`, `ActiveKeysPerBusiness_AreCapped` | Pass |
+| Sandbox and production credentials never mix; live keys need a verified business | `Production_LiveKeysRequireAVerifiedBusinessAndEnvironmentsDoNotMix` | Pass |
+| Team management protects ownership | `Admins_CannotGrantOrRemoveOwnership`, `LastOwner_CannotBeDemotedOrRemoved`, `ConcurrentOwnerDemotions_NeverLeaveTheBusinessWithoutAnOwner` | Pass |
+| Invitations only work for the invited, verified email, once | `Invitation_CanOnlyBeAcceptedOnceByTheInvitedEmail` | Pass |
+| KYB: complete data required; human decision; separation of duties; overrides justified | `Submit_RequiresCompleteDetails`, `Reviewers_CannotDecideCasesForTheirOwnBusiness`, `ApprovingDespiteFailedChecks_RequiresAJustification`, `InformationRequest_ReopensTheCaseForTheMerchant` | Pass |
+| Approval activates the business and opens ledger accounts exactly once | `Approval_ActivatesTheBusinessAndOpensItsLedgerAccounts`, `Approval_IsSafeToRetryWhenLedgerAccountsAlreadyExist` | Pass |
+| Security events are audited without secrets; audit log is tamper-resistant | `SecurityEvents_AreAuditedWithoutSecrets`, `AuditLog_IsAppendOnly` (identity, merchants, ledger × UPDATE/DELETE/TRUNCATE) | Pass |
+| Module boundaries hold | `ProductionAssemblies_RespectModuleBoundaries` (Identity ↔ Merchants via contracts only) | Pass |
+| Models and migrations in sync | `has-pending-model-changes` for Ledger, Identity, Merchants (also in CI) | Pass |
+| Docker stack migrates and reports healthy | `/health/ready` lists ledger, identity, merchants databases (2026-12-18) | Pass |
+
+Not in scope for Phase 3 (tracked in outstanding issues): WebAuthn for staff, real email and KYB providers,
+business profile editing and suspension endpoints, audit-log read API, session listing.

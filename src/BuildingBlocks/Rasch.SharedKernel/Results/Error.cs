@@ -14,6 +14,8 @@ public sealed record Error(string Code, string Message, ErrorType Type)
     public static Error Forbidden(string code, string message) => new(code, message, ErrorType.Forbidden);
 
     public static Error Failure(string code, string message) => new(code, message, ErrorType.Failure);
+
+    public static Error Unauthorized(string code, string message) => new(code, message, ErrorType.Unauthorized);
 }
 
 public enum ErrorType
@@ -23,4 +25,5 @@ public enum ErrorType
     Conflict = 3,
     Forbidden = 4,
     Failure = 5,
+    Unauthorized = 6,
 }

@@ -9,6 +9,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\src\BuildingBlocks\Rasch.SharedKernel\Rasch.SharedKernel.csproj" />
     <ProjectReference Include="..\..\src\BuildingBlocks\Rasch.Infrastructure\Rasch.Infrastructure.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Identity\Rasch.Identity\Rasch.Identity.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Merchants\Rasch.Merchants\Rasch.Merchants.csproj" />
   </ItemGroup>
 
   <ItemGroup>

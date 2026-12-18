@@ -20,14 +20,65 @@ compliance or certification until independently established.
 | Supply chain | Central package pinning; restore fails on known-vulnerable packages; CI vulnerability gate |
 | Health data | `/health/ready` exposes no error details and is restricted to internal networks at Nginx |
 
+## Implemented in Phase 3
+
+### Credentials
+
+One authentication scheme (`Rasch`) reads `Authorization: Bearer <token>`. Every token is 32 random bytes
+(base64url) behind a type prefix, and only its SHA-256 hash is stored, so a database leak yields no usable
+credential. High-entropy random secrets need no slow hash.
+
+| Prefix | Credential | Lifetime |
+|---|---|---|
+| `rss_` | User session | Pending (password only): 10 min. Full: 12 h absolute, 30 min idle |
+| `rk_test_` | Sandbox API key | Until revoked |
+| `rk_live_` | Production API key | Until revoked |
+
+A host accepts only the key prefix of its own environment (`Platform:Environment`), and the stored environment must
+match as well.
+
+### Users
+
+| Control | Implementation |
+|---|---|
+| Passwords | ASP.NET Core `PasswordHasher` (PBKDF2, transparent rehash); NIST SP 800-63B policy: 12–128 chars, common and email-derived passwords rejected, no composition rules |
+| Email verification | Required before sign-in; single-use hashed token, 24 h |
+| MFA | Mandatory TOTP (RFC 6238, SHA-1, 6 digits, 30 s, ±1 step). Secret encrypted with ASP.NET Data Protection (key ring in the `identity` schema, see TD-10). Each accepted step is recorded so codes cannot be replayed. Ten single-use recovery codes, stored hashed |
+| Session elevation | Completing MFA revokes the pending session and issues a new token, so a token captured before MFA never gains access. A pending session can reach only the MFA and logout endpoints |
+| Brute force | 5 failures (password or MFA) lock the account for 15 min and revoke its sessions; per-IP `auth` rate-limit policy on credential endpoints |
+| Enumeration | Registration and password-reset requests always return 202; an existing address gets an "account exists" email instead. Login runs a dummy hash for unknown emails and returns the same error as a wrong password |
+| Session revocation | Logout; password change revokes all other sessions; password reset revokes all sessions; lockout revokes all sessions |
+| Platform staff | Roles `platform_admin` and `compliance_officer`, assignable only by `platform.users.manage` holders (never to oneself). Platform claims are issued only on MFA-verified sessions. The first admin is bootstrapped by configured email only while no admin exists |
+
+### Authorisation
+
+Decisions are made against permissions (`Rasch.Identity.Contracts.Permissions`), never role names.
+- **Merchant roles.** Owner, admin, developer, finance and viewer map to business permissions. A user's permission
+  on `/v1/businesses/{businessId}/…` comes from their membership role in that business.
+- **API keys.** A key acts only on its own business, only within its scopes, and not while the business is
+  suspended. On production it also requires an Active business. Scopes must be API-key-grantable (team, KYB and
+  credential management stay interactive-only) and held by the creating user.
+- **Ownership.** Only owners grant, change or remove the owner role. The last owner cannot be removed; changes lock
+  the business row, so concurrent demotions are safe.
+- **KYB decisions.** These require `platform.kyb.review`. A reviewer who belongs to the business is refused
+  (separation of duties). Approving despite failed checks requires a written justification, and the override is
+  audited.
+
+### Audit log
+
+Every module schema has an `audit_log` table. Database triggers reject UPDATE, DELETE and TRUNCATE. Entries record
+the action, outcome, actor, target, IP address, user agent and correlation id. The `details` field must never hold
+secrets: tokens, passwords and codes are never written there. Business operations write their audit entry in the
+same transaction as the state change.
+
 ## Planned controls
 
 | Area | Plan | Phase |
 |---|---|---|
-| Authentication | ASP.NET Core Identity for merchant users; mandatory MFA; WebAuthn for internal staff | 2 |
-| API keys | Prefixed, environment-bound, stored as hashes, scoped, rotatable, last-used tracking | 2/5 |
-| Authorisation | Permission-based RBAC; maker-checker for sensitive financial operations | 2/3 |
-| Audit | Append-only audit log for security and financial events | 2 |
+| Staff authentication | WebAuthn/passkeys for platform staff in addition to TOTP | 13 |
+| API keys | Rotation with overlap window; per-key rate limits | 5 |
+| Authorisation | Maker-checker for sensitive financial operations | 4+ |
+| Audit | Read API for `platform.audit.read`; export to WORM storage | 11 |
 | Webhooks | HMAC-SHA256 over `timestamp.payload`, 5-minute tolerance, rotating secrets | 5 |
 | Data protection | Field-level encryption for PII; key management via cloud KMS/HSM | 2+ |
 | Provider credentials | Stored in a secrets manager; DB stores references only | 6 |

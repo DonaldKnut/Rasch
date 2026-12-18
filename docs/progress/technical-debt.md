@@ -11,3 +11,9 @@
 | TD-07 | Ledger commands own their database transaction; other modules cannot yet commit their own state atomically with a ledger posting | No consuming module exists yet; outbox events give eventual consistency | Phase 4 (payments): shared connection/transaction or saga with idempotent ledger calls |
 | TD-08 | No cryptographic hash chain over journal entries | Triggers plus least-privilege roles (OI-10) cover tampering by the application; a chain adds evidence against DBA tampering | Before production launch |
 | TD-09 | Integrity check scans all entries | Fine at current volume | Incremental checkpoints when the journal grows large |
+| TD-10 | ASP.NET Data Protection keys (which encrypt TOTP secrets) are stored unwrapped in `identity.data_protection_keys` | Keeps secrets out of plain columns now; KMS integration needs a cloud decision | Before production: wrap the key ring with a cloud KMS/HSM key |
+| TD-11 | Every authenticated request looks up the session or API key in PostgreSQL (with throttled last-used writes) | Simple and immediately consistent on revocation | When auth lookups show up in profiles: short-TTL Redis cache with revocation broadcast |
+| TD-12 | Emails are sent inline from request handlers | No email provider yet (OI-13) | Phase 4: send through the outbox for retries and constant-time responses |
+| TD-13 | The member list calls `IUserDirectory` once per member | Teams are small | Add a batch lookup to `IUserDirectory` |
+| TD-14 | KYB approval opens ledger accounts in a separate transaction before the case is committed (idempotent, so retries are safe) | No cross-module transaction support yet (see TD-07) | With TD-07: shared transaction or outbox-driven account opening |
+| TD-15 | Supported onboarding countries (NG, GH, KE) and their settlement currencies are a static map | Matches current scope | Move to governed configuration with the currency registry (TD-01) |

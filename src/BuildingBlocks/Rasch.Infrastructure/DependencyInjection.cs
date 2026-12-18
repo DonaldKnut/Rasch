@@ -1,4 +1,8 @@
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Configuration;
+using Rasch.Infrastructure.Context;
+using Rasch.Infrastructure.Email;
+using Rasch.Infrastructure.Security;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using Rasch.Infrastructure.Health;
@@ -39,6 +43,26 @@ public static class DependencyInjection
             redisOptions.AbortOnConnectFail = false;
             return ConnectionMultiplexer.Connect(redisOptions);
         });
+
+        services.AddOptions<PlatformOptions>()
+            .Bind(configuration.GetSection(PlatformOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+
+        services.AddHttpContextAccessor();
+        services.AddScoped<IRequestContext, HttpRequestContext>();
+        services.AddSingleton<IAuthorizationHandler, MfaCompletedHandler>();
+        services.AddSingleton<IAuthorizationHandler, UserPrincipalHandler>();
+
+        services.Configure<EmailOptions>(configuration.GetSection(EmailOptions.SectionName));
+        if (!string.IsNullOrWhiteSpace(configuration[$"{EmailOptions.SectionName}:{nameof(EmailOptions.PickupDirectory)}"]))
+        {
+            services.TryAddSingleton<IEmailSender, PickupDirectoryEmailSender>();
+        }
+        else
+        {
+            services.TryAddSingleton<IEmailSender, UnconfiguredEmailSender>();
+        }
 
         services.AddSingleton<RabbitMqConnectionProvider>();
         services.AddSingleton<IMessagePublisher, RabbitMqMessagePublisher>();

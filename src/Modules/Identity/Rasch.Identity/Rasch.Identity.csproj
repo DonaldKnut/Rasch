@@ -1,0 +1,22 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Rasch.Identity</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rasch.UnitTests" />
+    <InternalsVisibleTo Include="Rasch.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rasch.Identity.Contracts\Rasch.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Merchants\Rasch.Merchants.Contracts\Rasch.Merchants.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Rasch.Infrastructure\Rasch.Infrastructure.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.DataProtection.EntityFrameworkCore" />
+  </ItemGroup>
+
+</Project>

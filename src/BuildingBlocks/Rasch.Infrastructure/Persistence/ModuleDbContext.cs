@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using Rasch.Infrastructure.Audit;
 using Rasch.Infrastructure.Outbox;
 using Rasch.SharedKernel.Domain;
 
@@ -17,6 +18,8 @@ public abstract class ModuleDbContext : DbContext
 
     public DbSet<OutboxMessage> OutboxMessages => Set<OutboxMessage>();
 
+    public DbSet<AuditEntry> AuditEntries => Set<AuditEntry>();
+
     protected abstract string Schema { get; }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
@@ -25,6 +28,7 @@ public abstract class ModuleDbContext : DbContext
 
         modelBuilder.HasDefaultSchema(Schema);
         modelBuilder.ApplyConfiguration(new OutboxMessageConfiguration());
+        modelBuilder.ApplyConfiguration(new AuditEntryConfiguration());
         modelBuilder.ApplyConfigurationsFromAssembly(GetType().Assembly);
 
         foreach (Type clrType in modelBuilder.Model.GetEntityTypes()

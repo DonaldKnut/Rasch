@@ -12,6 +12,8 @@
   <ItemGroup>
     <ProjectReference Include="..\..\BuildingBlocks\Rasch.Infrastructure\Rasch.Infrastructure.csproj" />
     <ProjectReference Include="..\..\Modules\Ledger\Rasch.Ledger\Rasch.Ledger.csproj" />
+    <ProjectReference Include="..\..\Modules\Identity\Rasch.Identity\Rasch.Identity.csproj" />
+    <ProjectReference Include="..\..\Modules\Merchants\Rasch.Merchants\Rasch.Merchants.csproj" />
   </ItemGroup>
 
   <ItemGroup>

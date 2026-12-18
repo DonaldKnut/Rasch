@@ -1,5 +1,7 @@
+using System.Text.Json.Serialization;
 using System.Threading.RateLimiting;
 using Microsoft.AspNetCore.HttpOverrides;
+using Rasch.Identity;
 using Rasch.Infrastructure.Web;
 
 namespace Rasch.Api;
@@ -17,6 +19,7 @@ internal static class ApiServiceCollectionExtensions
         services.AddExceptionHandler<GlobalExceptionHandler>();
 
         services.AddOpenApi();
+        services.ConfigureHttpJsonOptions(options => options.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
         services.Configure<ForwardedHeadersOptions>(options =>
         {
@@ -38,6 +41,17 @@ internal static class ApiServiceCollectionExtensions
                     {
                         PermitLimit = rateLimits.PermitsPerWindow,
                         Window = rateLimits.Window,
+                        QueueLimit = 0,
+                    }));
+
+            // Stricter per-IP budget for credential endpoints (login, registration, MFA, password reset).
+            options.AddPolicy(IdentityEndpoints.AuthRateLimitPolicy, context =>
+                RateLimitPartition.GetFixedWindowLimiter(
+                    context.Connection.RemoteIpAddress?.ToString() ?? "unknown",
+                    _ => new FixedWindowRateLimiterOptions
+                    {
+                        PermitLimit = rateLimits.AuthPermitsPerWindow,
+                        Window = rateLimits.AuthWindow,
                         QueueLimit = 0,
                     }));
             options.OnRejected = async (context, cancellationToken) =>
@@ -72,4 +86,8 @@ internal sealed class RateLimitingOptions
     public int PermitsPerWindow { get; set; } = 100;
 
     public TimeSpan Window { get; set; } = TimeSpan.FromSeconds(10);
+
+    public int AuthPermitsPerWindow { get; set; } = 20;
+
+    public TimeSpan AuthWindow { get; set; } = TimeSpan.FromMinutes(1);
 }

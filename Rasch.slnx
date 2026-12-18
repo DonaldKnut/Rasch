@@ -9,6 +9,14 @@
     <Project Path="src/Hosts/Rasch.Worker/Rasch.Worker.csproj" />
   </Folder>
   <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Identity/">
+    <Project Path="src/Modules/Identity/Rasch.Identity.Contracts/Rasch.Identity.Contracts.csproj" />
+    <Project Path="src/Modules/Identity/Rasch.Identity/Rasch.Identity.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/Merchants/">
+    <Project Path="src/Modules/Merchants/Rasch.Merchants.Contracts/Rasch.Merchants.Contracts.csproj" />
+    <Project Path="src/Modules/Merchants/Rasch.Merchants/Rasch.Merchants.csproj" />
+  </Folder>
   <Folder Name="/src/Modules/Ledger/">
     <Project Path="src/Modules/Ledger/Rasch.Ledger.Contracts/Rasch.Ledger.Contracts.csproj" />
     <Project Path="src/Modules/Ledger/Rasch.Ledger/Rasch.Ledger.csproj" />

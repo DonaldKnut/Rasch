@@ -9,6 +9,10 @@ public sealed class ModuleBoundaryTests
     {
         RaschAssemblies.Production.Select(a => a.Name).ShouldContain("Rasch.SharedKernel");
         RaschAssemblies.Production.Select(a => a.Name).ShouldContain("Rasch.Ledger");
+        RaschAssemblies.Production.Select(a => a.Name).ShouldContain("Rasch.Identity");
+        RaschAssemblies.Production.Select(a => a.Name).ShouldContain("Rasch.Merchants");
+        RaschAssemblies.Production.Select(a => a.Name).ShouldContain("Rasch.Identity.Contracts");
+        RaschAssemblies.Production.Select(a => a.Name).ShouldContain("Rasch.Merchants.Contracts");
     }
 
     [Fact]

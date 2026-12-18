@@ -4,10 +4,10 @@ Financial correctness takes precedence over throughput.
 
 | Layer | Project | Scope | Runs |
 |---|---|---|---|
-| Unit | `Rasch.UnitTests` | Pure logic: Money (incl. rate and allocation), Currency, Result, redaction | Every build |
+| Unit | `Rasch.UnitTests` | Pure logic: Money (incl. rate and allocation), Currency, Result, redaction, TOTP, password policy, tokens, permission catalog, KYB rules | Every build |
 | Ledger domain | `Rasch.Ledger.Tests` | Transfer validation, balance arithmetic, account rules | Every build |
 | Architecture | `Rasch.ArchitectureTests` | Module boundaries, infrastructure-free kernel/contracts, no floating-point money | Every build |
-| Integration | `Rasch.IntegrationTests` | Real PostgreSQL 17, Redis 7, RabbitMQ 4 via Testcontainers; API pipeline; migrations; outbox; ledger | Every build (Docker required) |
+| Integration | `Rasch.IntegrationTests` | Real PostgreSQL 17, Redis 7, RabbitMQ 4 via Testcontainers; API pipeline; migrations; outbox; ledger; authentication, API keys, teams, KYB over HTTP; audit-log immutability | Every build (Docker required) |
 | Ledger invariants | `Rasch.IntegrationTests/Ledger` | Randomised balance invariants, parallel concurrency, idempotency, immutability via direct SQL | Every build |
 | Provider simulation | Phase 5–6 | Simulated timeouts, duplicates, conflicting responses, delayed webhooks | Every build |
 | Load | Phase 13 | k6 or NBomber against staging | Scheduled |
@@ -28,7 +28,18 @@ dotnet test --solution Rasch.slnx
 - Guarantees are tested twice: through `ILedger`, and by attacking the database directly with SQL.
 - Time-dependent behaviour (hold expiry) uses a controllable `TimeProvider`.
 
-## Current coverage (Phase 2)
+## Identity and merchant test conventions
+
+- Tests drive the public HTTP API end to end (`AuthFlow`, `MerchantFlow`): register, verify by email, sign in, MFA.
+- `CapturingEmailSender` replaces the email transport; tests read verification, reset and invitation tokens from the
+  captured messages, just as a user follows a link.
+- Every test creates its own users and businesses with unique emails, so tests never share state. Platform staff (one
+  bootstrap admin, one compliance officer) are created once per test run and shared.
+- TOTP codes are computed from the enrolment secret. The helper never reuses a time step and waits for the clock
+  when the ±1 step window is exhausted, because the server rejects replays.
+- Production-environment behaviour runs on a second host (`MerchantFlow.ProductionHost`) against the same database.
+
+## Current coverage (Phase 3)
 
 - Every acceptance criterion is mapped to named tests in `docs/progress/phase-completion.md`.
 

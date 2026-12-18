@@ -40,7 +40,7 @@ public sealed class HealthEndpointTests
 
         var checks = body.RootElement.GetProperty("checks").EnumerateArray()
             .ToDictionary(c => c.GetProperty("name").GetString()!, c => c.GetProperty("status").GetString());
-        checks.Keys.ShouldBe(["ledger-database", "redis", "rabbitmq"], ignoreOrder: true);
+        checks.Keys.ShouldBe(["ledger-database", "identity-database", "merchants-database", "redis", "rabbitmq"], ignoreOrder: true);
         checks.Values.ShouldAllBe(status => status == "Healthy");
     }
 }

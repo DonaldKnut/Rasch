@@ -33,7 +33,7 @@ Format: context → decision → consequences. Status is Accepted unless stated.
 **Decision:** Plain application services/handlers resolved by DI. Revisit only if pipeline behaviours become genuinely needed.
 
 ## ADR-008 Sandbox and production are separate deployments
-**Decision:** Different databases, secrets, keys and infrastructure. API keys are environment-bound (`sk_test_…`, `sk_live_…`).
+**Decision:** Different databases, secrets, keys and infrastructure. API keys are environment-bound (`rk_test_…`, `rk_live_…`); each host rejects the other environment's prefix.
 **Consequences:** A test key cannot move real money by construction.
 
 ## ADR-009 Testing stack
@@ -48,3 +48,20 @@ Format: context → decision → consequences. Status is Accepted unless stated.
 
 ## ADR-012 Track .NET 10 LTS package line
 **Decision:** Pin Microsoft/EF packages to 10.0.x (not 11.x) via central package management with transitive pinning.
+
+## ADR-013 Opaque bearer tokens with server-side sessions, not JWTs
+**Context:** Merchant dashboards and server integrations both need credentials; financial platforms need instant revocation.
+**Decision:** One `Rasch` authentication scheme over prefixed opaque tokens (`rss_` sessions, `rk_test_`/`rk_live_` API keys). Only SHA-256 hashes are stored; every request checks the session or key in PostgreSQL. ASP.NET Core Identity's user store and cookie stack are not used; its `PasswordHasher` is.
+**Consequences:** Logout, lockout, password change and key revocation take effect on the next request. One database lookup per request (TD-11). No signing keys to rotate.
+
+## ADR-014 Mandatory MFA with token re-issue on elevation
+**Decision:** Password sign-in yields a short-lived pending session usable only for MFA. TOTP enrolment is required on first sign-in. Completing MFA revokes the pending session and issues a new token.
+**Consequences:** There is no path to business data without a second factor; a token phished before MFA is useless after it.
+
+## ADR-015 Permission-based authorisation with contracts-owned catalog
+**Decision:** Permission strings and role→permission maps live in `Rasch.Identity.Contracts`. Endpoints declare required permissions; handlers resolve business permissions from Merchants memberships (`IBusinessDirectory`) and platform permissions from the session's staff role. API key scopes are a subset of grantable permissions and of the creator's own.
+**Consequences:** Roles can change without touching endpoints; modules authorise without referencing each other's internals.
+
+## ADR-016 KYB decisions are human; providers supply evidence
+**Decision:** `IKybVerificationProvider` results are stored as checks on the case. Only a `platform.kyb.review` holder who is not a member of the business can decide; overriding failed checks requires a note. Approval opens the business's ledger accounts (idempotently) before activation.
+**Consequences:** No automated approval path; provider swaps do not change the workflow; an interrupted approval can be retried safely.
