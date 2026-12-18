@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\Hosts\Rasch.Api\Rasch.Api.csproj" />
+    <ProjectReference Include="..\..\src\Hosts\Rasch.Worker\Rasch.Worker.csproj" />
+    <ProjectReference Include="..\..\src\Modules\Ledger\Rasch.Ledger.Contracts\Rasch.Ledger.Contracts.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Shouldly" />
+    <PackageReference Include="xunit.v3" />
+  </ItemGroup>
+
+</Project>

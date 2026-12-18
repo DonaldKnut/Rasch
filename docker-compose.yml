@@ -1,0 +1,105 @@
+# Local development stack only. Credentials here are development defaults and must never be used elsewhere.
+name: rasch
+
+x-dotnet-env: &dotnet-env
+  ASPNETCORE_ENVIRONMENT: Development
+  DOTNET_ENVIRONMENT: Development
+  ConnectionStrings__Postgres: Host=postgres;Port=5432;Database=rasch;Username=rasch;Password=${POSTGRES_PASSWORD:-rasch_dev_only};Gss Encryption Mode=Disable
+  ConnectionStrings__Redis: redis:6379
+  ConnectionStrings__RabbitMq: amqp://rasch:${RABBITMQ_PASSWORD:-rasch_dev_only}@rabbitmq:5672/
+  OTEL_EXPORTER_OTLP_ENDPOINT: http://observability:4317
+  OTEL_EXPORTER_OTLP_PROTOCOL: grpc
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: rasch
+      POSTGRES_USER: rasch
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-rasch_dev_only}
+    ports:
+      - "${RASCH_POSTGRES_PORT:-55432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U rasch -d rasch"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  redis:
+    image: redis:7-alpine
+    ports:
+      - "${RASCH_REDIS_PORT:-6379}:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  rabbitmq:
+    image: rabbitmq:4-management-alpine
+    environment:
+      RABBITMQ_DEFAULT_USER: rasch
+      RABBITMQ_DEFAULT_PASS: ${RABBITMQ_PASSWORD:-rasch_dev_only}
+    ports:
+      - "${RASCH_RABBITMQ_PORT:-5672}:5672"
+      - "${RASCH_RABBITMQ_UI_PORT:-15672}:15672"
+    volumes:
+      - rabbitmq-data:/var/lib/rabbitmq
+    healthcheck:
+      test: ["CMD", "rabbitmq-diagnostics", "-q", "ping"]
+      interval: 10s
+      timeout: 10s
+      retries: 20
+
+  # Grafana + Prometheus + Tempo + Loki behind a single OTLP endpoint (UI on http://localhost:3000).
+  observability:
+    image: grafana/otel-lgtm:latest
+    ports:
+      - "${RASCH_GRAFANA_PORT:-3000}:3000"
+      - "${RASCH_OTLP_GRPC_PORT:-4317}:4317"
+      - "${RASCH_OTLP_HTTP_PORT:-4318}:4318"
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        PROJECT: Rasch.Api
+    environment:
+      <<: *dotnet-env
+      Database__ApplyMigrationsOnStartup: "true"
+      ReverseProxy__KnownNetworks__0: 172.16.0.0/12
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+      rabbitmq:
+        condition: service_healthy
+
+  worker:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      args:
+        PROJECT: Rasch.Worker
+    environment:
+      <<: *dotnet-env
+    depends_on:
+      api:
+        condition: service_started
+
+  nginx:
+    image: nginx:1.27-alpine
+    ports:
+      - "${RASCH_HTTP_PORT:-8088}:80"
+    volumes:
+      - ./deploy/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+
+volumes:
+  postgres-data:
+  rabbitmq-data:

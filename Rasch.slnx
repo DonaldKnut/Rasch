@@ -1,0 +1,21 @@
+<Solution>
+  <Folder Name="/src/" />
+  <Folder Name="/src/BuildingBlocks/">
+    <Project Path="src/BuildingBlocks/Rasch.Infrastructure/Rasch.Infrastructure.csproj" />
+    <Project Path="src/BuildingBlocks/Rasch.SharedKernel/Rasch.SharedKernel.csproj" />
+  </Folder>
+  <Folder Name="/src/Hosts/">
+    <Project Path="src/Hosts/Rasch.Api/Rasch.Api.csproj" />
+    <Project Path="src/Hosts/Rasch.Worker/Rasch.Worker.csproj" />
+  </Folder>
+  <Folder Name="/src/Modules/" />
+  <Folder Name="/src/Modules/Ledger/">
+    <Project Path="src/Modules/Ledger/Rasch.Ledger.Contracts/Rasch.Ledger.Contracts.csproj" />
+    <Project Path="src/Modules/Ledger/Rasch.Ledger/Rasch.Ledger.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/Rasch.ArchitectureTests/Rasch.ArchitectureTests.csproj" />
+    <Project Path="tests/Rasch.IntegrationTests/Rasch.IntegrationTests.csproj" />
+    <Project Path="tests/Rasch.UnitTests/Rasch.UnitTests.csproj" />
+  </Folder>
+</Solution>

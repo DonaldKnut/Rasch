@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Rasch.Ledger</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rasch.Ledger.Tests" />
+    <InternalsVisibleTo Include="Rasch.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rasch.Ledger.Contracts\Rasch.Ledger.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Rasch.Infrastructure\Rasch.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>
