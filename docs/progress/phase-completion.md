@@ -74,3 +74,32 @@ PostgreSQL 17) and `tests/Rasch.UnitTests/{Identity,Merchants}`.
 
 Not in scope for Phase 3 (tracked in outstanding issues): WebAuthn for staff, real email and KYB providers,
 business profile editing and suspension endpoints, audit-log read API, session listing.
+
+## Phase 4 — Transaction Processing
+Status: **Implemented — awaiting acceptance**
+
+Evidence is in `tests/Rasch.IntegrationTests/Transactions` (real PostgreSQL via the API factory),
+`tests/Rasch.UnitTests/Transactions`, and platform health checks.
+
+| Acceptance criterion | Evidence | Result |
+|---|---|---|
+| Payout reserves funds then succeeds with balanced ledger entries | `Payout_ReservesFunds_ThenSucceedsAndPostsBalancedEntries` | Pass |
+| Insufficient funds fails without a hold; idempotent replay returns the same failure | `InsufficientFunds_FailsWithoutReserving_AndReplaysTheSameOutcome` | Pass |
+| Idempotency key replays same request and rejects a different body | `IdempotencyKey_ReplaysSameRequest_AndRejectsDifferentOne` | Pass |
+| Concurrent duplicate payouts produce one transaction and one hold | `ConcurrentDuplicates_CreateOneTransactionAndOneHold` | Pass |
+| Provider rejection fails the payout and releases reserved funds | `ProviderRejection_FailsThePayoutAndReleasesFunds` | Pass |
+| Timeout / exception → Unknown; funds stay held; inquiry resolves without resubmitting | `Timeout_IsUnknown_FundsStayHeld_UntilInquiryConfirmsSuccess`, `ProviderException_IsNeverTreatedAsFailure`, `Timeout_ThenInquiryReportsFailure_ReleasesFunds` | Pass |
+| Unresolvable outcomes escalate to operators without releasing or resending | `UnresolvableOutcome_EscalatesToOperators_WithoutReleasingOrResending` | Pass |
+| Provider reports resolve pending payouts; contradictions are flagged, not applied | `ProviderReport_ResolvesPendingPayout_AndContradictionIsFlaggedNotApplied` | Pass |
+| Concurrent workers send each payout exactly once | `ConcurrentWorkers_SendEachPayoutExactlyOnce` | Pass |
+| Collections post to pending; settlement moves net to available; settlement is idempotent | `InboundCredit_PostsToPending_AndSettlementMakesFundsAvailable` | Pass |
+| Provider reference uniqueness and concurrent duplicate credits | `ProviderReference_ReplaysSameCredit_AndRejectsDifferentAmount`, `ConcurrentDuplicateCredits_CreateOneTransactionAndOnePosting` | Pass |
+| Fee cap, fee-only collections, and per-business fee overrides | `FeeCap_Applies_AndFeeOnlyCollection_SettlesWithoutMovingNet`, `FeeOverride_ChangesPriceOfNewTransactions_NotExistingOnes` | Pass |
+| Lifecycle transitions and fee arithmetic are unit-tested | `TransactionLifecycleTests`, `FeeRuleTests`, `ProviderAttemptTests` | Pass |
+| Readiness includes the transactions database | `Ready_ReportsPostgresRedisAndRabbitMqAsHealthy` | Pass |
+| Models and migrations in sync | `has-pending-model-changes` for Transactions (also in CI) | Pass |
+| Module boundaries hold | `ProductionAssemblies_RespectModuleBoundaries` | Pass |
+
+Not in scope for Phase 4 (tracked): merchant-facing `/v1/payments` and `/v1/payouts` HTTP API and HTTP
+`Idempotency-Key` middleware (Phase 5), real payment partners (Phase 6), inbox consumers, email-via-outbox,
+worker health endpoint, metric alerts for attention / abandoned outbox.

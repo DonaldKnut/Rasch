@@ -1,0 +1,20 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <RootNamespace>Rasch.Transactions</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <InternalsVisibleTo Include="Rasch.UnitTests" />
+    <InternalsVisibleTo Include="Rasch.IntegrationTests" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\Rasch.Transactions.Contracts\Rasch.Transactions.Contracts.csproj" />
+    <ProjectReference Include="..\..\Identity\Rasch.Identity.Contracts\Rasch.Identity.Contracts.csproj" />
+    <ProjectReference Include="..\..\Ledger\Rasch.Ledger.Contracts\Rasch.Ledger.Contracts.csproj" />
+    <ProjectReference Include="..\..\Merchants\Rasch.Merchants.Contracts\Rasch.Merchants.Contracts.csproj" />
+    <ProjectReference Include="..\..\..\BuildingBlocks\Rasch.Infrastructure\Rasch.Infrastructure.csproj" />
+  </ItemGroup>
+
+</Project>

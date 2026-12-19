@@ -21,6 +21,10 @@
     <Project Path="src/Modules/Ledger/Rasch.Ledger.Contracts/Rasch.Ledger.Contracts.csproj" />
     <Project Path="src/Modules/Ledger/Rasch.Ledger/Rasch.Ledger.csproj" />
   </Folder>
+  <Folder Name="/src/Modules/Transactions/">
+    <Project Path="src/Modules/Transactions/Rasch.Transactions.Contracts/Rasch.Transactions.Contracts.csproj" />
+    <Project Path="src/Modules/Transactions/Rasch.Transactions/Rasch.Transactions.csproj" />
+  </Folder>
   <Folder Name="/tests/">
     <Project Path="tests/Rasch.ArchitectureTests/Rasch.ArchitectureTests.csproj" />
     <Project Path="tests/Rasch.IntegrationTests/Rasch.IntegrationTests.csproj" />

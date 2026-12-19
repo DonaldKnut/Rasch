@@ -1,9 +1,9 @@
 # Project Status
 
-_Last updated: 2026-12-18_
+_Last updated: 2026-12-19_
 
-**Current phase:** Phase 3 — Identity & Merchants (implemented, awaiting review/acceptance)
-**Next phase:** Phase 4 — Transaction processing (per `feature-roadmap.md`)
+**Current phase:** Phase 4 — Transaction processing (implemented, awaiting review/acceptance)
+**Next phase:** Phase 5 — Merchant APIs & portals (per `feature-roadmap.md`)
 
 ## Completed
 - Phase 0 architecture package (docs in `/docs`).
@@ -26,21 +26,33 @@ _Last updated: 2026-12-18_
     separation of duties, justification required to override failed checks; approval opens the business's ledger
     accounts idempotently and activates it.
   - Append-only audit log in every module schema (database-enforced).
-- 229 automated tests passing.
+- Phase 4 transaction processing (awaiting acceptance):
+  - Payout lifecycle: reserve → submit → inquire/resolve → complete or release; Unknown is never treated as Failed.
+  - Collection lifecycle: inbound credit → ledger posting to pending → settlement to available.
+  - Provider attempts committed Pending before the call; never resubmitted; ambiguous outcomes escalate to operators.
+  - Business-scoped idempotency keys (payouts) and provider-reference uniqueness (collections); concurrent duplicates
+    produce one financial effect.
+  - Fee schedules (platform defaults + per-business overrides); fee computed once at creation.
+  - Sandbox payout provider with deterministic recovery scenarios; production refuses sandbox providers.
+  - Worker host runs the processing engine and the transactions outbox dispatcher.
+  - Platform operations endpoints for transaction detail, attention queue and fee administration.
+- Automated tests passing (see Testing status).
 
 ## In progress
-- Phase 2 and Phase 3 acceptance review.
+- Phase 2, Phase 3 and Phase 4 acceptance review.
 
 ## Blocked
 - Phase 6 partner integration: no partner agreement yet.
 - Production KYB: no licensed registry / tax-ID data provider contracted (sandbox provider only).
 - Production email: no transactional email provider configured (development writes `.eml` files).
 - Regulatory assumptions RA-01…RA-12 unvalidated.
+- Merchant-facing Payments/Payouts HTTP API: deferred to Phase 5; HTTP `Idempotency-Key` middleware must ship with it
+  (module-level idempotency is already in place).
 
 ## Testing status
 | Suite | Tests | Status |
 |---|---|---|
-| Unit (`Rasch.UnitTests`) | 105 | Passing |
+| Unit (`Rasch.UnitTests`) | 145 | Passing |
 | Ledger domain (`Rasch.Ledger.Tests`) | 22 | Passing |
 | Architecture | 8 | Passing |
-| Integration (real PostgreSQL/Redis/RabbitMQ) | 94 | Passing |
+| Integration (real PostgreSQL/Redis/RabbitMQ) | 114 | Passing |

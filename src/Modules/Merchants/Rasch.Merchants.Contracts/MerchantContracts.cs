@@ -1,4 +1,5 @@
 using Rasch.SharedKernel.Domain;
+using Rasch.SharedKernel.Monetary;
 using Rasch.SharedKernel.Results;
 
 namespace Rasch.Merchants.Contracts;
@@ -39,7 +40,8 @@ public enum KybDecision
     RequestInformation = 3,
 }
 
-public sealed record BusinessSummaryDto(Guid Id, string LegalName, string? TradingName, BusinessStatus Status);
+/// <param name="SettlementCurrency">The currency the business's ledger accounts are denominated in.</param>
+public sealed record BusinessSummaryDto(Guid Id, string LegalName, string? TradingName, BusinessStatus Status, string CountryCode, Currency SettlementCurrency);
 
 /// <summary>Read-only business lookups for other modules.</summary>
 public interface IBusinessDirectory

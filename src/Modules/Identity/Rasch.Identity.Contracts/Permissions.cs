@@ -24,6 +24,8 @@ public static class Permissions
     public const string PlatformKybReview = "platform.kyb.review";
     public const string PlatformUsersManage = "platform.users.manage";
     public const string PlatformAuditRead = "platform.audit.read";
+    public const string PlatformTransactionsRead = "platform.transactions.read";
+    public const string PlatformPricingManage = "platform.pricing.manage";
 
     /// <summary>Permissions an API key may carry. Team, KYB and key management stay interactive-only.</summary>
     public static readonly FrozenSet<string> ApiKeyGrantable = new[]
@@ -78,8 +80,14 @@ public static class PlatformRoles
 
     private static readonly FrozenDictionary<string, FrozenSet<string>> RolePermissions = new Dictionary<string, FrozenSet<string>>
     {
-        [PlatformAdmin] = new[] { Permissions.PlatformUsersManage, Permissions.PlatformAuditRead }.ToFrozenSet(StringComparer.Ordinal),
-        [ComplianceOfficer] = new[] { Permissions.PlatformKybReview, Permissions.PlatformAuditRead }.ToFrozenSet(StringComparer.Ordinal),
+        [PlatformAdmin] = new[]
+        {
+            Permissions.PlatformUsersManage, Permissions.PlatformAuditRead, Permissions.PlatformTransactionsRead, Permissions.PlatformPricingManage,
+        }.ToFrozenSet(StringComparer.Ordinal),
+        [ComplianceOfficer] = new[]
+        {
+            Permissions.PlatformKybReview, Permissions.PlatformAuditRead, Permissions.PlatformTransactionsRead,
+        }.ToFrozenSet(StringComparer.Ordinal),
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
     public static bool IsDefined(string? role) => role is not null && RolePermissions.ContainsKey(role);

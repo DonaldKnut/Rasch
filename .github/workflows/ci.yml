@@ -40,7 +40,7 @@ jobs:
       - name: Fail if the EF model has changes without a migration
         run: |
           dotnet tool restore
-          for module in Ledger Identity Merchants; do
+          for module in Ledger Identity Merchants Transactions; do
             dotnet ef migrations has-pending-model-changes \
               --project src/Modules/$module/Rasch.$module \
               --startup-project src/Hosts/Rasch.Api \

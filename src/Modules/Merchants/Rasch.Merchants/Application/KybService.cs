@@ -227,24 +227,13 @@ internal sealed class KybService
 
         foreach ((string code, string bucket) in accounts)
         {
-            Result<LedgerAccountDto> opened = await _ledger.OpenAccountAsync(
+            Result<LedgerAccountDto> ensured = await _ledger.EnsureAccountAsync(
                 new OpenAccountRequest(code, $"{business.LegalName} {bucket} ({currency.Code})", AccountType.Liability, currency, "business", business.Id.ToString()),
                 cancellationToken);
 
-            if (opened.IsSuccess)
+            if (ensured.IsFailure)
             {
-                continue;
-            }
-
-            if (opened.Error!.Code != LedgerErrorCodes.AccountCodeTaken)
-            {
-                return Result.Failure(opened.Error!);
-            }
-
-            Result<LedgerAccountDto> existing = await _ledger.GetAccountByCodeAsync(code, cancellationToken);
-            if (existing.IsFailure || existing.Value.OwnerId != business.Id.ToString())
-            {
-                throw new InvalidOperationException($"Ledger account {code} exists but is not owned by business {business.Id}.");
+                return Result.Failure(ensured.Error!);
             }
         }
 

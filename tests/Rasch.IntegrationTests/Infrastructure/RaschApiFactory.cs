@@ -17,6 +17,8 @@ public sealed class RaschApiFactory : WebApplicationFactory<Program>, IAsyncLife
 {
     public const string BootstrapAdminEmail = "root-admin@rasch.test";
 
+    public const int TransactionInquiriesBeforeAttention = 3;
+
     private readonly PostgreSqlContainer _postgres = new PostgreSqlBuilder("postgres:17-alpine").Build();
     private readonly RedisContainer _redis = new RedisBuilder("redis:7-alpine").Build();
     private readonly RabbitMqContainer _rabbitMq = new RabbitMqBuilder("rabbitmq:4-management-alpine").Build();
@@ -58,6 +60,11 @@ public sealed class RaschApiFactory : WebApplicationFactory<Program>, IAsyncLife
         builder.UseSetting("RateLimiting:PermitsPerWindow", "100000");
         builder.UseSetting("RateLimiting:AuthPermitsPerWindow", "100000");
         builder.UseSetting("Identity:BootstrapPlatformAdminEmail", BootstrapAdminEmail);
+
+        // Recovery paths are driven explicitly by tests, so inquiries are due immediately and escalate quickly.
+        builder.UseSetting("Transactions:InitialInquiryDelay", "00:00:00");
+        builder.UseSetting("Transactions:MaxInquiryDelay", "00:00:00");
+        builder.UseSetting("Transactions:InquiriesBeforeAttention", TransactionInquiriesBeforeAttention.ToString(System.Globalization.CultureInfo.InvariantCulture));
         builder.ConfigureTestServices(services =>
         {
             services.RemoveAll<IEmailSender>();

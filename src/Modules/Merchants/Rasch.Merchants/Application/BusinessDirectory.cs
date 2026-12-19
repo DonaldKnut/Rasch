@@ -5,6 +5,7 @@ using Rasch.Identity.Contracts;
 using Rasch.Infrastructure.Context;
 using Rasch.Infrastructure.Security;
 using Rasch.Merchants.Contracts;
+using Rasch.Merchants.Domain;
 using Rasch.Merchants.Persistence;
 
 namespace Rasch.Merchants.Application;
@@ -18,11 +19,13 @@ internal sealed class BusinessDirectory : IBusinessDirectory
         _db = db;
     }
 
-    public Task<BusinessSummaryDto?> GetBusinessAsync(Guid businessId, CancellationToken cancellationToken) =>
-        _db.Businesses.AsNoTracking()
-            .Where(b => b.Id == businessId)
-            .Select(b => new BusinessSummaryDto(b.Id, b.LegalName, b.TradingName, b.Status))
-            .SingleOrDefaultAsync(cancellationToken);
+    public async Task<BusinessSummaryDto?> GetBusinessAsync(Guid businessId, CancellationToken cancellationToken)
+    {
+        Business? business = await _db.Businesses.AsNoTracking().SingleOrDefaultAsync(b => b.Id == businessId, cancellationToken);
+        return business is null
+            ? null
+            : new BusinessSummaryDto(business.Id, business.LegalName, business.TradingName, business.Status, business.CountryCode, business.SettlementCurrency);
+    }
 
     public Task<string?> GetMemberRoleAsync(Guid businessId, Guid userId, CancellationToken cancellationToken) =>
         _db.Memberships.AsNoTracking()

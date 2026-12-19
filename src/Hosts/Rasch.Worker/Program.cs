@@ -7,6 +7,8 @@ using Rasch.Infrastructure.Persistence;
 using Rasch.Ledger;
 using Rasch.Ledger.Persistence;
 using Rasch.Merchants.Persistence;
+using Rasch.Transactions;
+using Rasch.Transactions.Persistence;
 
 HostApplicationBuilder builder = Host.CreateApplicationBuilder(args);
 
@@ -22,5 +24,8 @@ builder.Services.AddModuleDbContext<IdentityDbContext>(IdentityDbContext.SchemaN
 builder.Services.AddOutboxDispatcher<IdentityDbContext>();
 builder.Services.AddModuleDbContext<MerchantsDbContext>(MerchantsDbContext.SchemaName);
 builder.Services.AddOutboxDispatcher<MerchantsDbContext>();
+
+builder.Services.AddTransactionProcessing(builder.Configuration);
+builder.Services.AddOutboxDispatcher<TransactionsDbContext>();
 
 await builder.Build().RunAsync();

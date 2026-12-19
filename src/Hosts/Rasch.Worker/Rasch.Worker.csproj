@@ -10,6 +10,7 @@
     <ProjectReference Include="..\..\Modules\Ledger\Rasch.Ledger\Rasch.Ledger.csproj" />
     <ProjectReference Include="..\..\Modules\Identity\Rasch.Identity\Rasch.Identity.csproj" />
     <ProjectReference Include="..\..\Modules\Merchants\Rasch.Merchants\Rasch.Merchants.csproj" />
+    <ProjectReference Include="..\..\Modules\Transactions\Rasch.Transactions\Rasch.Transactions.csproj" />
   </ItemGroup>
 
 </Project>

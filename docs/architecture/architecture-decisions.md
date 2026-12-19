@@ -65,3 +65,17 @@ Format: context → decision → consequences. Status is Accepted unless stated.
 ## ADR-016 KYB decisions are human; providers supply evidence
 **Decision:** `IKybVerificationProvider` results are stored as checks on the case. Only a `platform.kyb.review` holder who is not a member of the business can decide; overriding failed checks requires a note. Approval opens the business's ledger accounts (idempotently) before activation.
 **Consequences:** No automated approval path; provider swaps do not change the workflow; an interrupted approval can be retried safely.
+
+## ADR-017 Provider ambiguity is Unknown, never Failed
+**Context:** A timeout or transport error after submitting a payout may mean the money has already moved.
+**Decision:** Provider attempts are persisted as `Pending` before the call. Timeouts, exceptions and ambiguous
+responses map to `Unknown`. Recovery uses inquiry only; an attempt is never resubmitted. Only a definitive
+provider failure releases reserved funds. After repeated unsuccessful inquiries the transaction is flagged for
+operators while funds stay held.
+**Consequences:** Merchants may see delayed payouts instead of false failures; ops tooling (attention queue) is
+required before production volume.
+
+## ADR-018 Transaction fees are priced once at creation
+**Decision:** Platform defaults live in configuration; businesses may have audited overrides. The fee is computed
+when the transaction is created and stored on the row; later price changes never alter existing transactions.
+**Consequences:** Statements stay reproducible; pricing experiments cannot rewrite history.

@@ -3,7 +3,9 @@
 Financial infrastructure for African businesses: one API and one authoritative double-entry ledger to collect, hold,
 move, convert and reconcile money, with progressively owned connectivity to banks and payment rails.
 
-> Status: **Phase 1 — Project Foundation.** No financial functionality is live. See [`docs/progress/project-status.md`](docs/progress/project-status.md).
+> Status: **Phase 4 — Transaction processing** (awaiting acceptance). Ledger, identity, merchants and the
+> payout/collection engine are implemented. Merchant-facing Payments HTTP API is Phase 5.
+> See [`docs/progress/project-status.md`](docs/progress/project-status.md).
 
 ## Repository layout
 
@@ -13,16 +15,18 @@ src/
     Rasch.SharedKernel/      Money, Currency, Result/Error, domain primitives (no infrastructure dependencies)
     Rasch.Infrastructure/    Outbox, RabbitMQ, Redis, EF Core conventions, logging, telemetry, health, web pipeline
   Modules/
-    Ledger/
-      Rasch.Ledger/            Ledger module internals (schema "ledger")
-      Rasch.Ledger.Contracts/  The only part of the Ledger other modules may reference
+    Ledger/                  Double-entry ledger (schema "ledger")
+    Identity/                Users, sessions, MFA, RBAC
+    Merchants/               Businesses, teams, API keys, KYB
+    Transactions/            Payouts, collections, fees, provider attempts, recovery
   Hosts/
-    Rasch.Api/               Public HTTP API
-    Rasch.Worker/            Background processing (outbox dispatch, later: recovery, reconciliation, webhooks)
+    Rasch.Api/               HTTP API (auth, merchants, platform transaction ops)
+    Rasch.Worker/            Outbox dispatch, ledger jobs, transaction processing engine
 tests/
   Rasch.UnitTests/           Fast tests, no I/O
   Rasch.ArchitectureTests/   Module-boundary and money-type rules enforced on compiled assemblies
   Rasch.IntegrationTests/    Real PostgreSQL, Redis and RabbitMQ via Testcontainers
+  Rasch.Ledger.Tests/        Ledger domain invariant tests
 deploy/                      Dockerfile, Nginx config
 docs/                        Architecture, product, regulatory, engineering and progress documentation
 ```

@@ -11,6 +11,8 @@ using Rasch.Ledger;
 using Rasch.Ledger.Persistence;
 using Rasch.Merchants;
 using Rasch.Merchants.Persistence;
+using Rasch.Transactions;
+using Rasch.Transactions.Persistence;
 using Scalar.AspNetCore;
 using Serilog;
 
@@ -25,6 +27,7 @@ builder.Services.AddRaschApi(builder.Configuration);
 builder.Services.AddLedgerModule();
 builder.Services.AddIdentityModule(builder.Configuration);
 builder.Services.AddMerchantsModule();
+builder.Services.AddTransactionsModule(builder.Configuration);
 
 WebApplication app = builder.Build();
 
@@ -52,12 +55,14 @@ if (app.Environment.IsDevelopment())
 app.MapRaschHealthChecks();
 app.MapIdentityEndpoints();
 app.MapMerchantsEndpoints();
+app.MapTransactionsEndpoints();
 
 if (app.Configuration.GetValue<bool>("Database:ApplyMigrationsOnStartup"))
 {
     await app.Services.MigrateModuleDatabaseAsync<LedgerDbContext>();
     await app.Services.MigrateModuleDatabaseAsync<IdentityDbContext>();
     await app.Services.MigrateModuleDatabaseAsync<MerchantsDbContext>();
+    await app.Services.MigrateModuleDatabaseAsync<TransactionsDbContext>();
 }
 
 await app.RunAsync();
